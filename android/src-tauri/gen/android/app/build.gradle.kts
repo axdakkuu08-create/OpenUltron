@@ -15,7 +15,7 @@ val tauriProperties = Properties().apply {
 }
 
 android {
-    compileSdk = 37
+    compileSdk = 36
     namespace = "com.ultron.phone"
     defaultConfig {
         manifestPlaceholders["usesCleartextTraffic"] = "false"
