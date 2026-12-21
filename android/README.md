@@ -53,8 +53,7 @@ Tap the core to talk. **Unpair all phones** on the PC locks every phone out at o
 
 ## Build
 
-Needs JDK 17, the Android SDK platform 37 preview (the Gradle project currently sets
-compileSdk/targetSdk to 37), NDK 27.2.12479018, and Rust's aarch64 Android target.
+Needs JDK 17, the Android SDK platform 36 (stable; Gradle compileSdk/targetSdk are both 36), NDK 27.2.12479018, and Rust's aarch64 Android target.
 Debug builds remain debuggable for testing but do not permit cleartext HTTP.
 
 ```
