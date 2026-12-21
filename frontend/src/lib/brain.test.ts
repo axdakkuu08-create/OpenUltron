@@ -60,13 +60,19 @@ it.each([[NV, 'nvidia'], [` ${OR}\n`, 'openrouter'], [GO, 'google'], [`AIza${'d'
 
 describe('the PC’s keys', () => {
   it('are copied with the pairing key, and kept when the PC has none to give', async () => {
-    const f = vi.fn(async () => new Response(JSON.stringify({ nvidia: NV, openrouter: '' })));
+    const f = vi.fn(async () => new Response(JSON.stringify({
+      nvidia: NV, openrouter: '', google: GO, claude: CL, openai: OA,
+      other: { base: 'https://api.example.test/v1', key: 'custom-paid-key', model: 'x' },
+    })));
     vi.stubGlobal('fetch', f);
     await copyPcKeys('https://pc.tail1.ts.net', 'pair');
     expect(f).toHaveBeenCalledWith('https://pc.tail1.ts.net/v1/ultron/phone/keys', expect.objectContaining({ headers: { 'X-Ultron-Phone': 'pair' } }));
     vi.stubGlobal('fetch', async () => new Response('', { status: 404 })); // an older PC
     await copyPcKeys('https://pc.tail1.ts.net', 'pair');
-    expect(pcKeys().nvidia).toBe(NV);
+    expect(pcKeys()).toEqual({ nvidia: NV, openrouter: '', google: GO });
+    expect(pcKeys()).not.toHaveProperty('claude');
+    expect(pcKeys()).not.toHaveProperty('openai');
+    expect(pcKeys()).not.toHaveProperty('other');
   });
 });
 

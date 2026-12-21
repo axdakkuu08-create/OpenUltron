@@ -2335,10 +2335,10 @@ def ultron_phone_pair(request: Request) -> dict[str, Any]:
 
 @ultron_router.get("/v1/ultron/phone/keys")
 def ultron_phone_keys(request: Request, response: Response) -> dict[str, Any]:
-    """The PC's AI keys, so its paired phone also works away from the PC.
+    """Share only free-provider AI keys with the paired phone.
 
-    Only for a request carrying the pairing key, even from this PC, and only the
-    brain's keys: mail, Telegram and calendar secrets in the same file never leave.
+    Paid and custom-provider keys remain on the PC and are never transferred by
+    this endpoint. Mail, Telegram and calendar secrets never leave either.
     """
     _check(request)
     from ultron import phone_link
@@ -2348,20 +2348,11 @@ def ultron_phone_keys(request: Request, response: Response) -> dict[str, Any]:
         raise HTTPException(status_code=403, detail="Only for the paired phone")
     response.headers["Cache-Control"] = "no-store"
     saved = _load_keys()
-    provider = os.environ.get("ULTRON_PROVIDER", "").strip().lower()
     names = {"nvidia": "nvidia", "openrouter": "openrouter", "gemini": "google"}
-    names |= {"claude": "claude", "openai": "openai"}
-    out: dict[str, Any] = {
+    return {
         phone: os.environ.get(PROVIDERS[name][1]) or saved.get(PROVIDERS[name][1], "")
         for name, phone in names.items()
     }
-    if provider in PROVIDERS and provider not in names:
-        url, headers, model = _endpoint(BRAIN_MODEL)
-        key = headers["Authorization"].removeprefix("Bearer ")
-        if url.startswith("https://") and key:  # a server on this PC is no use away
-            base = url.removesuffix("/chat/completions")
-            out["other"] = {"base": base, "key": key, "model": model}
-    return out
 
 
 @ultron_router.delete("/v1/ultron/phone")

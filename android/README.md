@@ -42,8 +42,10 @@ Tap the core to talk. **Unpair all phones** on the PC locks every phone out at o
 
 - The PC answers from off the machine only with the pairing key, on every route.
 - Pairing and unpairing work only on the PC itself, never from the phone.
-- Linking copies the PC's AI keys (NVIDIA, OpenRouter, Google, Claude, OpenAI, and the
-  provider the PC uses) to that phone. Mail, Telegram and calendar secrets are never sent.
+- Linking copies only free-provider AI keys (NVIDIA, OpenRouter and Google). Paid
+  Claude/OpenAI keys and custom-provider keys stay on the PC and are never transferred
+  automatically. Add a key separately on the phone if you choose to use that provider.
+  Mail, Telegram and calendar secrets are never sent.
 - Unpairing stops the phone reaching the PC, but keys already copied stay on it: tap
   **Forget this PC and its AI keys** there, or make new keys if the phone is lost.
 - Keys stay on the phone, out of Android backups, and go only to their own AI service.
@@ -51,11 +53,15 @@ Tap the core to talk. **Unpair all phones** on the PC locks every phone out at o
 
 ## Build
 
-Needs JDK 17, the Android SDK (platform 35, NDK 27) and Rust's Android targets.
+Needs JDK 17, the Android SDK platform 37 preview (the Gradle project currently sets
+compileSdk/targetSdk to 37), NDK 27.2.12479018, and Rust's aarch64 Android target.
+Debug builds remain debuggable for testing but do not permit cleartext HTTP.
 
 ```
 cd frontend && npm run build:tauri
 cd ../android && ../frontend/node_modules/.bin/tauri android build --apk --debug --target aarch64
 ```
 
-The APK lands in `src-tauri/gen/android/app/build/outputs/apk/`.
+The APK lands in `src-tauri/gen/android/app/build/outputs/apk/`. Treat debug APKs
+as test artifacts only; do not enter real provider keys until encrypted Android Keystore
+storage and remaining plugin/network hardening are complete.

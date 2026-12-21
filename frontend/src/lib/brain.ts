@@ -72,7 +72,17 @@ export const forgetPcKeys = (): void => localStorage.removeItem(PC_KEYS);
 export async function copyPcKeys(address: string, key: string): Promise<void> {
   try {
     const r = await fetch(`${address}/v1/ultron/phone/keys`, { headers: { 'X-Ultron-Phone': key }, signal: AbortSignal.timeout(5000) });
-    if (r.ok) localStorage.setItem(PC_KEYS, JSON.stringify(await r.json()));
+    if (r.ok) {
+      const received: unknown = await r.json();
+      if (!received || typeof received !== 'object' || Array.isArray(received)) return;
+      const source = received as Record<string, unknown>;
+      const safe: Pick<AiKeys, 'nvidia' | 'openrouter' | 'google'> = {};
+      for (const provider of FREE) {
+        const value = source[provider];
+        if (typeof value === 'string' && value.length <= 4096) safe[provider] = value;
+      }
+      localStorage.setItem(PC_KEYS, JSON.stringify(safe));
+    }
   } catch {
     // keep the ones from last time
   }

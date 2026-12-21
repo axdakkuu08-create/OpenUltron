@@ -99,18 +99,17 @@ def test_ai_keys_go_only_to_the_paired_phone(client, tmp_path, monkeypatch):
 
     r = client.get(url, headers=good)
     free = {"nvidia": "nv-1", "openrouter": "or-1", "google": "gem-1"}
-    assert r.json() == {**free, "claude": "cl-1", "openai": ""}
+    assert r.json() == free
+    assert "claude" not in r.json()
+    assert "openai" not in r.json()
+    assert "other" not in r.json()
     assert r.headers["cache-control"] == "no-store"
     assert "secret" not in r.text
 
-    # Another provider the PC uses goes along; one that only runs on the PC does not.
+    # Paid/custom provider credentials remain on the PC, even when configured.
     monkeypatch.setenv("ULTRON_PROVIDER", "deepseek")
     monkeypatch.setenv("DEEPSEEK_API_KEY", "ds-1")
-    other = client.get(url, headers=good).json()["other"]
-    assert other["key"] == "ds-1" and other["base"].startswith("https://")
-    assert other["model"]
-    monkeypatch.setenv("ULTRON_API_BASE", "http://localhost:1234/v1")
-    assert "other" not in client.get(url, headers=good).json()
+    assert client.get(url, headers=good).json() == free
 
     client.delete("/v1/ultron/phone", headers=LOCAL)
     assert client.get(url, headers=good).status_code == 403  # unpaired
