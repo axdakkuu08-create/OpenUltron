@@ -77,7 +77,7 @@ export async function copyPcKeys(address: string, key: string): Promise<void> {
       if (!received || typeof received !== 'object' || Array.isArray(received)) return;
       const source = received as Record<string, unknown>;
       const safe: Pick<AiKeys, 'nvidia' | 'openrouter' | 'google'> = {};
-      for (const provider of FREE) {
+      for (const provider of ['nvidia', 'openrouter', 'google'] as const) {
         const value = source[provider];
         if (typeof value === 'string' && value.length <= 4096) safe[provider] = value;
       }
