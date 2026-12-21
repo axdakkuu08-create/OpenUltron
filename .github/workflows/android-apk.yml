@@ -17,7 +17,7 @@ jobs:
   build:
     name: Build Android ARM64 debug APK
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - name: Check out source
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -59,6 +59,26 @@ jobs:
       - name: Install frontend dependencies
         working-directory: frontend
         run: npm ci
+
+      - name: Run frontend security regression tests
+        working-directory: frontend
+        run: npm test
+
+      - name: Set up Python for phone-link regression tests
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.3.3
+        with:
+          enable-cache: true
+
+      - name: Install Python test dependencies
+        run: uv sync --extra dev --extra server
+
+      - name: Run phone-link and provider-key security regression tests
+        run: uv run pytest tests/test_phone_link.py -q
 
       - name: Build frontend
         working-directory: frontend
