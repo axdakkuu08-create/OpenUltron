@@ -53,6 +53,9 @@ jobs:
         with:
           targets: aarch64-linux-android
 
+      - name: Install required npm version
+        run: npm install --global npm@11.19.0
+
       - name: Install frontend dependencies
         working-directory: frontend
         run: npm ci
